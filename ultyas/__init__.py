@@ -23,14 +23,14 @@
 """The entry-point of the ultyas command-line tool."""
 
 import argparse
-import os
 import sys
 from pathlib import Path
 
 from .ultisnips import UltisnipsParseError, UltisnipsSnippetsFile
 
 
-def parse_args():
+def parse_args() -> argparse.Namespace:
+    """Parse the command-line arguments."""
     usage = "%(prog)s <file.snippets> -o <yasnippet-major-mode-dir>"
     parser = argparse.ArgumentParser(
         description=(
@@ -113,8 +113,8 @@ def parse_args():
     return parser.parse_args()
 
 
-def command_line_interface():
-    """The command-line interface."""
+def command_line_interface() -> None:
+    """Run the command-line interface."""
     args = parse_args()
 
     ultisnips_file = Path(args.ultisnips_file)
@@ -131,9 +131,9 @@ def command_line_interface():
             )
             sys.exit(1)
 
-        os.mkdir(yasnippet_dir)
+        yasnippet_dir.mkdir()
 
-        if not os.path.isdir(yasnippet_dir):
+        if not yasnippet_dir.is_dir():
             print(
                 f"Error: The directory does not exist: {yasnippet_dir}", file=sys.stderr
             )

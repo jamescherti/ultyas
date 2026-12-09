@@ -33,7 +33,7 @@ from pathlib import Path
 def md5sum_file(filename: str | Path) -> str:
     """Calculate the MD5 checksum of a file."""
     md5 = hashlib.md5()
-    with open(filename, "rb") as fhandler:
+    with Path(filename).open("rb") as fhandler:
         for chunk in iter(lambda: fhandler.read(1024), b""):
             md5.update(chunk)
     return md5.hexdigest()
@@ -67,7 +67,7 @@ class UltisnipsSnippetsFile:
         current_snippet_name = ""
         block_content = ""
 
-        with open(snippet_file, encoding="utf-8") as fhandler:
+        with Path(snippet_file).open(encoding="utf-8") as fhandler:
             for line in fhandler.readlines():
                 line_num += 1
                 line_strip = re.sub(r"#.*$", "", line.strip())
@@ -169,9 +169,13 @@ class UltisnipsSnippetsFile:
             )
             result.append(str(snippet_path))
 
-            if update_only_if_newer and snippet_path.is_file() and self.source_mtime:
-                if snippet_path.stat().st_mtime >= self.source_mtime:
-                    continue
+            if (
+                update_only_if_newer
+                and snippet_path.is_file()
+                and self.source_mtime
+                and snippet_path.stat().st_mtime >= self.source_mtime
+            ):
+                continue
 
             header = (
                 "# -*- mode: snippet -*-\n"
@@ -189,7 +193,7 @@ class UltisnipsSnippetsFile:
                 if content_md5sum == md5sum_file(snippet_path):
                     continue
 
-            with open(snippet_path, "w", encoding="utf-8") as fhandler:
+            with snippet_path.open("w", encoding="utf-8") as fhandler:
                 fhandler.write(content)
 
         return result
@@ -259,9 +263,9 @@ class UltisnipsSnippetsFile:
 
     @staticmethod
     def _sanitize_filename(filename: str) -> str:
-        """
-        Remove invalid characters from a filename to ensure it is valid for
-        most file systems.
+        """Remove invalid characters from a filename.
+
+        Ensure the result is valid for most file systems.
 
         Parameters:
             filename: The original filename that may contain invalid
