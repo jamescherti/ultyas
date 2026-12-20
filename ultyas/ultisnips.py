@@ -68,7 +68,7 @@ class UltisnipsSnippetsFile:
         block_content = ""
 
         with Path(snippet_file).open(encoding="utf-8") as fhandler:
-            for line in fhandler.readlines():
+            for line in fhandler:
                 line_num += 1
                 line_strip = re.sub(r"#.*$", "", line.strip())
 
@@ -201,7 +201,7 @@ class UltisnipsSnippetsFile:
     @staticmethod
     def _escape_snippet(string: str) -> str:
         r"""Escape '\${}' except when they resemble '${1:}' / '$1'."""
-        numbers = list(map(str, range(0, 10)))
+        numbers = list(map(str, range(10)))
 
         result = ""
         inside_item: str | None = None
@@ -278,7 +278,7 @@ class UltisnipsSnippetsFile:
 
         if platform.system() == "Windows":
             invalid_chars = {"/", "\\", ":", "*", "?", '"', "<", ">", "|"}
-            for index in range(0, 32):
+            for index in range(32):
                 invalid_chars.add(chr(index))
 
         sanitized_filename = ""
