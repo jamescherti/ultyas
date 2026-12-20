@@ -34,17 +34,23 @@ authors = [
 ]
 license = "GPL-3.0-or-later"
 license-files = ["LICENSE"]
-requires-python = ">=3.7, <4"
+requires-python = ">=3.11, <4"
 dependencies = []
 classifiers = [
   "Development Status :: 5 - Production/Stable",
   "Environment :: Console",
-  "Operating System :: POSIX :: Linux",
   "Operating System :: Microsoft :: Windows",
   "Operating System :: OS Independent",
+  "Operating System :: POSIX :: Linux",
   "Operating System :: POSIX :: Other",
   "Topic :: Text Editors :: Emacs",
+  "Intended Audience :: Developers",
+  "Topic :: Utilities",
   "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
 ]
 
 [project.urls]
