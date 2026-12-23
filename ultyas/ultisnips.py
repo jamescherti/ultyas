@@ -31,8 +31,8 @@ from pathlib import Path
 
 
 def md5sum_file(filename: str | Path) -> str:
-    """Calculate the MD5 checksum of a file."""
-    md5 = hashlib.md5()
+    """Calculate the MD5 checksum of a file (content comparison, not security)."""
+    md5 = hashlib.md5(usedforsecurity=False)
     with Path(filename).open("rb") as fhandler:
         for chunk in iter(lambda: fhandler.read(1024), b""):
             md5.update(chunk)
@@ -138,7 +138,7 @@ class UltisnipsSnippetsFile:
         directory: str | Path,
         convert_tabs_to: str = "$>",
         yas_indent_line: str = "",
-        update_only_if_newer: bool = False,
+        update_only_if_newer: bool = False,  # noqa: FBT001, FBT002
     ) -> list[str]:
         """Convert the loaded Ultisnips to YASnippet format.
 
@@ -189,7 +189,9 @@ class UltisnipsSnippetsFile:
             ).replace("\t", convert_tabs_to)
 
             if snippet_path.is_file():
-                content_md5sum = hashlib.md5(content.encode()).hexdigest()
+                content_md5sum = hashlib.md5(
+                    content.encode(), usedforsecurity=False
+                ).hexdigest()
                 if content_md5sum == md5sum_file(snippet_path):
                     continue
 
@@ -197,6 +199,32 @@ class UltisnipsSnippetsFile:
                 fhandler.write(content)
 
         return result
+
+    @staticmethod
+    def _char_at(string: str, index: int) -> str:
+        """Return the character at the index, or an empty string if out of range."""
+        try:
+            return string[index]
+        except IndexError:
+            return ""
+
+    @staticmethod
+    def _update_inside_item(
+        inside_item: str,
+        current_char: str,
+        previous_char: str,
+        numbers: list[str],
+    ) -> str | None:
+        """Advance the placeholder tracking state and return the new state."""
+        if inside_item == "${n:}":
+            if current_char == "}" and previous_char != "\\":
+                return None
+        elif inside_item == "$n":
+            if current_char not in numbers:
+                return None
+        else:
+            raise ValueError
+        return inside_item
 
     @staticmethod
     def _escape_snippet(string: str) -> str:
@@ -209,25 +237,13 @@ class UltisnipsSnippetsFile:
         while index < len(string):
             current_char = string[index]
             previous_char = string[index - 1] if index > 0 else ""
-            try:
-                next_char = string[index + 1]
-            except IndexError:
-                next_char = ""
-
-            try:
-                after_next_char = string[index + 2]
-            except IndexError:
-                after_next_char = ""
+            next_char = UltisnipsSnippetsFile._char_at(string, index + 1)
+            after_next_char = UltisnipsSnippetsFile._char_at(string, index + 2)
 
             if inside_item:
-                if inside_item == "${n:}":
-                    if current_char == "}" and previous_char != "\\":
-                        inside_item = None
-                elif inside_item == "$n":
-                    if current_char not in numbers:
-                        inside_item = None
-                else:
-                    raise ValueError
+                inside_item = UltisnipsSnippetsFile._update_inside_item(
+                    inside_item, current_char, previous_char, numbers
+                )
             elif current_char == "\\":
                 # Preserve the escaping of strings that are already escaped.
                 result += string[index]
